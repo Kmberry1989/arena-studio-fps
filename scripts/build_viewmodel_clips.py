@@ -73,6 +73,6 @@ for obj in parts:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = root
 bpy.ops.export_scene.gltf(
-    filepath=str(ROOT / 'assets/models/weapons/01-viewmodel-size-block.glb'),
+    filepath=str(ROOT / 'reference/scale/Viewmodel_Size_Block.glb'),
     export_format='GLB', use_selection=True, export_animations=True,
     export_animation_mode='NLA_TRACKS')

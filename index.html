@@ -422,6 +422,11 @@
 
             <!-- TAB 2: WEAPON VIEWMODEL GLB -->
             <div id="tab-weapon" class="tab-content hidden space-y-4">
+                <div class="bg-zinc-900/70 rounded-2xl p-3.5 border border-zinc-800/80 space-y-2">
+                    <label for="weapon-library" class="text-xs font-bold text-zinc-200">Model library</label>
+                    <select id="weapon-library" disabled class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-zinc-100"></select>
+                    <a href="./assets/models/weapons/Model_Index.png" target="_blank" rel="noopener" class="text-[11px] text-amber-300">Open numbered model preview</a>
+                </div>
                 <div id="drop-weapon-glb" class="drop-zone rounded-2xl p-4 text-center cursor-pointer">
                     <input type="file" id="input-weapon-glb" accept=".glb,.gltf" class="hidden">
                     <div class="text-xs font-semibold text-zinc-200">Drop Weapon Viewmodel (.glb)</div>
@@ -614,6 +619,9 @@
         const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 200);
         camera.rotation.order = 'YXZ';
         scene.add(camera);
+        const viewLight = new THREE.PointLight(0xfff1dc, 12, 3, 2);
+        viewLight.position.set(0.35, 0.5, 0.3);
+        camera.add(viewLight);
 
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1483,7 +1491,7 @@
 
             const baseX = THREE.MathUtils.lerp(config.weapon.x, 0.0, state.adsBlend) - state.sprintBlend * 0.08;
             const baseY = THREE.MathUtils.lerp(config.weapon.y, -0.145, state.adsBlend) - state.sprintBlend * 0.065;
-            const baseZ = THREE.MathUtils.lerp(config.weapon.z, -0.36, state.adsBlend) + state.sprintBlend * 0.04;
+            const baseZ = THREE.MathUtils.lerp(config.weapon.z, -Math.max(0.36, activeViewLength / 2 + 0.20), state.adsBlend) + state.sprintBlend * 0.04;
 
             weaponPivot.position.set(
                 baseX + state.weaponSwayPos.x + bobX * 0.85,
@@ -1522,6 +1530,46 @@
         }
 
         const pack = createAssetPack();
+        let activeViewLength = 0;
+        let weaponLoadVersion = 0;
+        let weaponPreset = { scale: 1, x: 0.20, y: -0.14, z: -0.48, ryDeg: 0 };
+
+        function applyWeaponPreset(preset) {
+            config.weapon = { ...preset };
+            const fields = { scale: 'scale', x: 'x', y: 'y', z: 'z', ry: 'ryDeg' };
+            for (const [id, key] of Object.entries(fields)) {
+                document.getElementById(`slider-wp-${id}`).value = config.weapon[key];
+                document.getElementById(`val-wp-${id}`).textContent =
+                    key === 'ryDeg' ? `${config.weapon[key]}°` : config.weapon[key].toFixed(2);
+            }
+            applyWeaponTransform();
+        }
+
+        function fitWeapon(length = 0) {
+            activeViewLength = Number.isFinite(length) ? length : 0;
+            weaponPreset = { scale: 1, x: 0.20, y: -0.14,
+                z: -Math.max(0.48, activeViewLength / 2 + 0.28), ryDeg: 0 };
+            if (activeViewLength) {
+                muzzleLight.position.set(0, 0, -activeViewLength / 2);
+                muzzleFlashMesh.position.set(0, 0, -activeViewLength / 2);
+            }
+            applyWeaponPreset(weaponPreset);
+        }
+
+        function disposeViewmodel(root) {
+            const geometries = new Set(), materials = new Set(), textures = new Set();
+            root.traverse(node => {
+                if (node.geometry) geometries.add(node.geometry);
+                for (const mat of Array.isArray(node.material) ? node.material : [node.material]) {
+                    if (!mat) continue;
+                    materials.add(mat);
+                    for (const value of Object.values(mat)) if (value?.isTexture) textures.add(value);
+                }
+            });
+            textures.forEach(texture => texture.dispose());
+            materials.forEach(material => material.dispose());
+            geometries.forEach(geometry => geometry.dispose());
+        }
         let viewMixer = null;
         let viewActions = {};
         function playViewClip(name) {
@@ -1583,12 +1631,15 @@
         }
 
         async function handleWeaponGLB(file) {
+            const version = ++weaponLoadVersion;
             try {
                 const gltf = await readGLB(file);
+                if (version !== weaponLoadVersion) return false;
                 if (viewMixer) viewMixer.stopAllAction();
                 viewMixer = null;
                 viewActions = {};
                 weaponHolder.remove(currentWeaponMesh);
+                disposeViewmodel(currentWeaponMesh);
                 currentWeaponMesh = gltf.scene;
                 currentWeaponMesh.traverse(n => { if (n.isMesh) n.castShadow = false; });
                 weaponHolder.add(currentWeaponMesh);
@@ -1604,7 +1655,9 @@
                 applyWeaponTransform();
                 document.getElementById('weapon-file-status').textContent = `Active: ${file.name}`;
                 showToast(`Loaded weapon: ${file.name}`);
-            } catch (error) { console.warn(error); showToast('Failed to load weapon GLB'); }
+                fitWeapon();
+                return true;
+            } catch (error) { console.warn(error); showToast('Failed to load weapon GLB'); return false; }
         }
 
         async function handleTextureFile(file, target) {
@@ -1616,10 +1669,12 @@
                 if (target === 'floor') {
                     tex.repeat.set(config.textureRepeat, config.textureRepeat);
                     assets.floorMat.map = tex;
+                    assets.floorMat.color.set(0xffffff);
                     assets.floorMat.needsUpdate = true;
                 } else if (target === 'wall') {
                     tex.repeat.set(Math.max(1, Math.round(config.textureRepeat / 3)), 2);
                     assets.wallMat.map = tex;
+                    assets.wallMat.color.set(0xffffff);
                     assets.wallMat.needsUpdate = true;
                 } else if (target === 'sky') {
                     tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -1652,7 +1707,7 @@
             pack.setActive(true);
             startOverlay.classList.add('hidden');
             setDrawerOpen(false);
-            if (canvas.requestPointerLock) canvas.requestPointerLock();
+            if (canvas.requestPointerLock) canvas.requestPointerLock()?.catch?.(() => {});
         });
 
         document.getElementById('btn-open-assets-start').addEventListener('click', () => setDrawerOpen(true));
@@ -1663,7 +1718,7 @@
             pack.setActive(true);
             startOverlay.classList.add('hidden');
             setDrawerOpen(false);
-            if (canvas.requestPointerLock) canvas.requestPointerLock();
+            if (canvas.requestPointerLock) canvas.requestPointerLock()?.catch?.(() => {});
         });
 
         document.addEventListener('keydown', (e) => {
@@ -1821,7 +1876,9 @@
 
         bindDropzone('drop-enemy-glb', 'input-enemy-glb', handleEnemyGLB);
         bindDropzone('drop-enemy-anims', 'input-enemy-anims', handleEnemyAnimGLBs, true);
-        bindDropzone('drop-weapon-glb', 'input-weapon-glb', handleWeaponGLB);
+        bindDropzone('drop-weapon-glb', 'input-weapon-glb', async file => {
+            if (await handleWeaponGLB(file)) document.getElementById('weapon-library').value = '';
+        });
         bindDropzone('drop-tex-floor', 'input-tex-floor', (f) => handleTextureFile(f, 'floor'));
         bindDropzone('drop-tex-wall', 'input-tex-wall', (f) => handleTextureFile(f, 'wall'));
         bindDropzone('drop-tex-sky', 'input-tex-sky', (f) => handleTextureFile(f, 'sky'));
@@ -1854,8 +1911,7 @@
         bindWpSlider('slider-wp-ry', 'val-wp-ry', 'ryDeg', '°');
 
         document.getElementById('btn-reset-weapon').addEventListener('click', () => {
-            config.weapon = { scale: 1.0, x: 0.26, y: -0.22, z: -0.48, ryDeg: 0 };
-            applyWeaponTransform();
+            applyWeaponPreset(weaponPreset);
         });
 
         // Texture Tiling Slider
@@ -1927,11 +1983,9 @@
         const clock = new THREE.Clock();
         spawnWave();
         pack.load({ enemy: handleEnemyGLB, animation: handleEnemyAnimGLBs,
-            weapon: handleWeaponGLB, texture: handleTextureFile });
+            weapon: handleWeaponGLB, fitWeapon, texture: handleTextureFile });
 
-        function animate() {
-            requestAnimationFrame(animate);
-            const dt = Math.min(clock.getDelta(), 0.05);
+        function stepSimulation(dt) {
 
             if (state.isPlaying && !state.drawerOpen) {
                 viewMixer?.update(dt);
@@ -2012,9 +2066,30 @@
                 }
             }
 
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            stepSimulation(Math.min(clock.getDelta(), 0.05));
             renderer.render(scene, camera);
         }
 
+        window.advanceTime = ms => {
+            const duration = Math.max(0, Math.min(ms, 10000));
+            const steps = Math.max(1, Math.ceil(duration / (1000 / 60)));
+            for (let i = 0; i < steps; i++) stepSimulation(duration / steps / 1000);
+            renderer.render(scene, camera);
+        };
+        window.render_game_to_text = () => JSON.stringify({
+            mode: state.drawerOpen ? 'assets' : state.isPlaying ? 'playing' : 'start',
+            coordinates: 'Three.js meters, +Y up, camera forward -Z',
+            player: state.playerPos.toArray().map(n => +n.toFixed(2)),
+            wave: state.wave, score: state.score, hp: state.hp, ammo: state.ammo,
+            model: document.getElementById('weapon-file-status').textContent,
+            enemies: enemies.filter(e => e.aiState !== 'DEAD').map(e => ({
+                position: e.root.position.toArray().map(n => +n.toFixed(2)), hp: e.hp
+            }))
+        });
         window.onload = () => animate();
     </script>
 </body>

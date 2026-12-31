@@ -1,0 +1,128 @@
+[
+  {
+    "file": "GameModel_00.glb",
+    "source": "geometry_0",
+    "length_m": 0.95,
+    "source_scale_multiplier": 0.577115
+  },
+  {
+    "file": "GameModel_01.glb",
+    "source": "geometry_0.001",
+    "length_m": 0.9,
+    "source_scale_multiplier": 0.899437
+  },
+  {
+    "file": "GameModel_02.glb",
+    "source": "geometry_0.002",
+    "length_m": 0.8,
+    "source_scale_multiplier": 0.571703
+  },
+  {
+    "file": "GameModel_03.glb",
+    "source": "geometry_0.003",
+    "length_m": 0.75,
+    "source_scale_multiplier": 0.575176
+  },
+  {
+    "file": "GameModel_04.glb",
+    "source": "geometry_0.004",
+    "length_m": 0.78,
+    "source_scale_multiplier": 0.831661
+  },
+  {
+    "file": "GameModel_05.glb",
+    "source": "geometry_0.005",
+    "length_m": 0.75,
+    "source_scale_multiplier": 0.732759
+  },
+  {
+    "file": "GameModel_06.glb",
+    "source": "geometry_0.006",
+    "length_m": 0.68,
+    "source_scale_multiplier": 0.679618
+  },
+  {
+    "file": "GameModel_07.glb",
+    "source": "geometry_0.007",
+    "length_m": 0.75,
+    "source_scale_multiplier": 0.750291
+  },
+  {
+    "file": "GameModel_08.glb",
+    "source": "geometry_0.008",
+    "length_m": 0.95,
+    "source_scale_multiplier": 0.759462
+  },
+  {
+    "file": "GameModel_09.glb",
+    "source": "geometry_0.009",
+    "length_m": 0.92,
+    "source_scale_multiplier": 0.70749
+  },
+  {
+    "file": "GameModel_10.glb",
+    "source": "geometry_0.010",
+    "length_m": 0.9,
+    "source_scale_multiplier": 0.90058
+  },
+  {
+    "file": "GameModel_11.glb",
+    "source": "geometry_0.011",
+    "length_m": 0.95,
+    "source_scale_multiplier": 0.762311
+  },
+  {
+    "file": "GameModel_12.glb",
+    "source": "geometry_0.012",
+    "length_m": 0.9,
+    "source_scale_multiplier": 0.646599
+  },
+  {
+    "file": "GameModel_13.glb",
+    "source": "geometry_0.013",
+    "length_m": 0.82,
+    "source_scale_multiplier": 0.658514
+  },
+  {
+    "file": "GameModel_14.glb",
+    "source": "geometry_0.014",
+    "length_m": 0.24,
+    "source_scale_multiplier": 0.628525
+  },
+  {
+    "file": "GameModel_15.glb",
+    "source": "geometry_0.015",
+    "length_m": 0.22,
+    "source_scale_multiplier": 0.578717
+  },
+  {
+    "file": "GameModel_16.glb",
+    "source": "geometry_0.016",
+    "length_m": 0.24,
+    "source_scale_multiplier": 0.628849
+  },
+  {
+    "file": "GameModel_17.glb",
+    "source": "geometry_0.017",
+    "length_m": 0.35,
+    "source_scale_multiplier": 0.567167
+  },
+  {
+    "file": "GameModel_18.glb",
+    "source": "geometry_0.018",
+    "length_m": 0.31,
+    "source_scale_multiplier": 0.811375
+  },
+  {
+    "file": "GameModel_19.glb",
+    "source": "geometry_0.019",
+    "length_m": 0.32,
+    "source_scale_multiplier": 0.837771
+  },
+  {
+    "file": "GameModel_20.glb",
+    "source": "geometry_0.020",
+    "length_m": 0.28,
+    "source_scale_multiplier": 0.732813
+  }
+]

@@ -4,7 +4,7 @@ A browser arena built from the supplied Mixamo Studio HTML. Drop files into the 
 
 ## Starter assets and scale references
 
-The asset folders contain a skinned Mixamo style mannequin, matching animation clips, an animated viewmodel size block, grid and panel textures, UI graphics, sound effects and music. Replace the placeholders with your own files as you go.
+The asset folders contain a skinned Mixamo style mannequin, matching animation clips, 21 game models, grid and panel textures, UI graphics, sound effects and music. Replace the placeholders with your own files as you go.
 
 See the [scale and direction guide](reference/README.md) for the Blender source, FBX rig, meter references, origin placement and facing directions. Characters face glTF +Z; the first person camera looks along −Z.
 
@@ -28,7 +28,13 @@ See the [scale and direction guide](reference/README.md) for the Blender source,
 | `assets/audio/music/` | .mp3, .wav, .ogg, .m4a | Looping background track during play, with a music toggle. |
 | `assets/ui/audio/` | .mp3, .wav, .ogg, .m4a | Button click sound. |
 
-For slots with one active asset, the first supported file in alphabetical order is used. Fire, reload, footsteps and UI audio randomly choose from their folder. Empty folders retain the built-in visuals or procedural sounds where available. Subfolders are indexed too.
+For slots with one active asset, the first supported file in alphabetical order is used. Weapon models can be selected in the asset drawer. Fire, reload, footsteps and UI audio randomly choose from their folder. Empty folders retain the built-in visuals or procedural sounds where available. Subfolders are indexed too.
+
+## Select a game model
+
+Open **Assets & Mixamo**, choose the weapon tab, and select a model from **Model library**. The selection is saved in the browser. Open the numbered preview in the drawer to match names to shapes. Each model faces glTF −Z, has +Y up, and has its origin at the center of its bounds.
+
+The game sets an initial camera offset using the model's length. Adjust the alignment sliders for your preferred view. **Reset** restores the selected model's starting offset. The models are static and use the game's procedural view motion.
 
 ## Preparing files
 

@@ -74,12 +74,50 @@ export function createAssetPack() {
                     catch (error) { console.warn(`Could not load ${slot}`, error); }
                 }
             }
+            async function setupWeaponLibrary() {
+                const select = document.getElementById('weapon-library');
+                const paths = files.weapon || [];
+                const nameOf = path => decodeURIComponent(path.split('/').pop());
+                let metadata = [];
+                try {
+                    const response = await fetch('./assets/models/weapons/models.json');
+                    if (response.ok) metadata = await response.json();
+                } catch {}
+                const lengths = new Map(metadata.map(item => [item.file, item.length_m]));
+                select.replaceChildren();
+                const placeholder = new Option('Local import', '', false, false);
+                placeholder.disabled = true;
+                select.add(placeholder);
+                for (const path of paths) {
+                    const name = nameOf(path);
+                    const length = lengths.get(name);
+                    const label = length ? `${name.replace('.glb', '')} · ${length.toFixed(2)} m` : name;
+                    select.add(new Option(label, path));
+                }
+                if (!paths.length) return;
+                let saved = '';
+                try { saved = localStorage.getItem('arenaWeaponModel') || ''; } catch {}
+                const initial = paths.includes(saved) ? saved : paths[0];
+                async function choose(path) {
+                    select.disabled = true;
+                    try {
+                        if (await hooks.weapon(await file(path))) {
+                            hooks.fitWeapon(lengths.get(nameOf(path)) || 0);
+                            select.value = path;
+                            try { localStorage.setItem('arenaWeaponModel', path); } catch {}
+                        }
+                    } catch (error) { console.warn('Could not load selected model', error); }
+                    finally { select.disabled = false; }
+                }
+                select.addEventListener('change', () => choose(select.value));
+                await choose(initial);
+            }
+            await setupWeaponLibrary();
             await first(files.npc?.length ? 'npc' : 'character', hooks.enemy);
             for (const path of files.animations || []) {
                 try { await hooks.animation([await file(path)]); }
                 catch (error) { console.warn('Could not load animation', error); }
             }
-            await first('weapon', hooks.weapon);
             for (const slot of ['floor', 'wall', 'sky']) await first(slot, f => hooks.texture(f, slot));
         } catch (error) {
             console.warn('Repository assets unavailable. Serve the project over HTTP.', error);

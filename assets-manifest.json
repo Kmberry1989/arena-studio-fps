@@ -6,7 +6,27 @@
     "assets/models/npcs/01-mannequin-mixamo.glb"
   ],
   "weapon": [
-    "assets/models/weapons/01-viewmodel-size-block.glb"
+    "assets/models/weapons/GameModel_00.glb",
+    "assets/models/weapons/GameModel_01.glb",
+    "assets/models/weapons/GameModel_02.glb",
+    "assets/models/weapons/GameModel_03.glb",
+    "assets/models/weapons/GameModel_04.glb",
+    "assets/models/weapons/GameModel_05.glb",
+    "assets/models/weapons/GameModel_06.glb",
+    "assets/models/weapons/GameModel_07.glb",
+    "assets/models/weapons/GameModel_08.glb",
+    "assets/models/weapons/GameModel_09.glb",
+    "assets/models/weapons/GameModel_10.glb",
+    "assets/models/weapons/GameModel_11.glb",
+    "assets/models/weapons/GameModel_12.glb",
+    "assets/models/weapons/GameModel_13.glb",
+    "assets/models/weapons/GameModel_14.glb",
+    "assets/models/weapons/GameModel_15.glb",
+    "assets/models/weapons/GameModel_16.glb",
+    "assets/models/weapons/GameModel_17.glb",
+    "assets/models/weapons/GameModel_18.glb",
+    "assets/models/weapons/GameModel_19.glb",
+    "assets/models/weapons/GameModel_20.glb"
   ],
   "animations": [
     "assets/models/animations/Attack.glb",

@@ -26,7 +26,7 @@ The arena rotates NPC roots toward the player using +Z as their forward directio
 - `mixamo/Mannequin_Rig_and_Actions.blend`: editable Blender rig, mesh and original placeholder actions.
 - `../assets/models/npcs/01-mannequin-mixamo.glb`: game-ready skinned mannequin.
 - `../assets/models/animations/`: matching clips for Idle, Run, Attack, Death, Walk, Jump and Crouch.
-- `../assets/models/weapons/01-viewmodel-size-block.glb`: abstract 0.50 × 0.12 × 0.12 m viewmodel block with Idle, Fire and Reload clips.
+- `scale/Viewmodel_Size_Block.glb`: abstract 0.50 × 0.12 × 0.12 m viewmodel block with Idle, Fire and Reload clips.
 
 The mannequin uses a Mixamo style hierarchy and names such as `mixamorig:Hips`, with left and right limbs and finger chains. Its segmented mesh uses rigid weights to make the pivot locations easy to see. These are original placeholder actions, not animations downloaded from Mixamo. A third party service may still require manual mapping; acceptance by Mixamo has not been confirmed.
 

@@ -314,4 +314,4 @@ parts = [
     plain_box('Forward end marker', (0, .245, 0), (.13, .025, .13), accent),
     plain_box('Top marker', (0, 0, .063), (.035, .20, .012), white),
 ]
-glb(ROOT / 'assets/models/weapons/01-viewmodel-size-block.glb', parts, parts[0])
+glb(REF / 'scale/Viewmodel_Size_Block.glb', parts, parts[0])
