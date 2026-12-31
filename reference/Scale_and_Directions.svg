@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#263c4a" stroke-width="1"/>
+    </pattern>
+    <marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8z" fill="#f2bc60"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="720" fill="#101b24"/>
+  <rect width="1100" height="720" fill="url(#grid)"/>
+  <g font-family="system-ui, sans-serif" fill="#dbe9f2">
+    <text x="34" y="49" font-size="27" font-weight="700">ARENA STUDIO / SCALE &amp; AXES</text>
+    <text x="35" y="76" font-size="15" fill="#a1b8c8">glTF / Three.js coordinates · 1 unit = 1 meter · Y is up</text>
+    <g fill="#172733" stroke="#385164">
+      <rect x="30" y="100" width="500" height="405" rx="12"/>
+      <rect x="550" y="100" width="520" height="405" rx="12"/>
+      <rect x="30" y="525" width="1040" height="165" rx="12"/>
+    </g>
+    <text x="50" y="132" font-size="19" font-weight="700">01 / Humanoid · front view</text>
+    <text x="570" y="132" font-size="19" font-weight="700">02 / Viewmodel · top view</text>
+    <g fill="#427991" stroke="#83b6ca" stroke-width="1.5">
+      <rect x="258" y="159" width="36" height="40" rx="7"/>
+      <rect x="238" y="205" width="76" height="58" rx="8"/>
+      <rect x="245" y="263" width="62" height="28" rx="5"/>
+      <rect x="179" y="211" width="59" height="18" rx="5"/>
+      <rect x="122" y="211" width="57" height="18" rx="5"/>
+      <rect x="98" y="214" width="24" height="12" rx="4"/>
+      <rect x="314" y="211" width="59" height="18" rx="5"/>
+      <rect x="373" y="211" width="57" height="18" rx="5"/>
+      <rect x="430" y="214" width="24" height="12" rx="4"/>
+      <rect x="247" y="291" width="25" height="74" rx="5"/>
+      <rect x="280" y="291" width="25" height="74" rx="5"/>
+      <rect x="247" y="367" width="25" height="72" rx="5"/>
+      <rect x="280" y="367" width="25" height="72" rx="5"/>
+      <rect x="244" y="439" width="28" height="13" rx="3"/>
+      <rect x="280" y="439" width="28" height="13" rx="3"/>
+    </g>
+    <path d="M262 177h28" stroke="#f2bc60" stroke-width="5"/>
+    <path d="M75 159v293m-7-293h14m-14 293h14" stroke="#a1b8c8" stroke-width="2"/>
+    <text x="53" y="335" font-size="15" transform="rotate(-90 53 335)">1.80 m</text>
+    <circle cx="276" cy="452" r="6" fill="#fff" stroke="#101b24" stroke-width="2"/>
+    <path d="M276 458v17h65" stroke="#dbe9f2" fill="none"/>
+    <text x="348" y="480" font-size="14">Origin (0,0,0)</text>
+    <text x="325" y="179" font-size="14" fill="#f2bc60">Front = +Z</text>
+    <text x="325" y="195" font-size="12" fill="#a1b8c8">toward viewer</text>
+    <path d="M810 253V160" stroke="#f2bc60" stroke-width="3" marker-end="url(#tip)"/>
+    <text x="825" y="184" font-size="16" fill="#f2bc60">−Z / forward</text>
+    <rect x="790" y="250" width="40" height="166" rx="5" fill="#427991" stroke="#83b6ca" stroke-width="2"/>
+    <rect x="790" y="250" width="40" height="9" fill="#f2bc60"/>
+    <circle cx="810" cy="333" r="5" fill="#fff"/>
+    <path d="M815 333h65" stroke="#dbe9f2"/>
+    <text x="885" y="338" font-size="14">Center origin</text>
+    <path d="M772 250v166m-6-166h12m-12 166h12" stroke="#a1b8c8"/>
+    <text x="751" y="371" font-size="14" transform="rotate(-90 751 371)">0.50 m</text>
+    <text x="570" y="475" font-size="14" fill="#a1b8c8">Block width / height: 0.12 m. Camera looks along −Z.</text>
+    <text x="50" y="558" font-size="19" font-weight="700">03 / Origin axes</text>
+    <circle cx="100" cy="637" r="5" fill="#fff"/>
+    <path d="M100 637h77" stroke="#ef5750" stroke-width="4"/>
+    <path d="M100 637v-57" stroke="#38c86a" stroke-width="4"/>
+    <path d="M100 637l-35 27" stroke="#5685ff" stroke-width="4"/>
+    <g font-size="16" font-weight="600">
+      <text x="183" y="642" fill="#ef5750">+X</text>
+      <text x="108" y="589" fill="#38c86a">+Y</text>
+      <text x="52" y="681" fill="#5685ff">+Z</text>
+    </g>
+    <text x="260" y="604" font-size="16">Place character pivots at the ground between the feet.</text>
+    <text x="260" y="631" font-size="16">Keep viewmodel pivots near the center of the model.</text>
+    <text x="260" y="658" font-size="14" fill="#a1b8c8">The separate Origin_Axes.glb can be imported alongside any model.</text>
+  </g>
+</svg>

@@ -1,17 +1,54 @@
 {
-  "character": [],
-  "npc": [],
-  "weapon": [],
-  "animations": [],
-  "floor": [],
-  "wall": [],
-  "sky": [],
-  "logo": [],
-  "crosshair": [],
-  "hud": [],
-  "fire": [],
-  "reload": [],
-  "footsteps": [],
-  "ui": [],
-  "music": []
+  "character": [
+    "assets/models/characters/01-mannequin-character.glb"
+  ],
+  "npc": [
+    "assets/models/npcs/01-mannequin-mixamo.glb"
+  ],
+  "weapon": [
+    "assets/models/weapons/01-viewmodel-size-block.glb"
+  ],
+  "animations": [
+    "assets/models/animations/Attack.glb",
+    "assets/models/animations/Crouch.glb",
+    "assets/models/animations/Death.glb",
+    "assets/models/animations/Idle.glb",
+    "assets/models/animations/Jump.glb",
+    "assets/models/animations/Run.glb",
+    "assets/models/animations/Walk.glb"
+  ],
+  "floor": [
+    "assets/textures/floor/Grid_Floor.png"
+  ],
+  "wall": [
+    "assets/textures/walls/Panel_Wall.png"
+  ],
+  "sky": [
+    "assets/textures/sky/Blue_Horizon_2to1.png"
+  ],
+  "logo": [
+    "assets/graphics/logos/Arena_Reference_Logo.svg"
+  ],
+  "crosshair": [
+    "assets/ui/visuals/crosshair/Reference_Crosshair.svg"
+  ],
+  "hud": [
+    "assets/ui/visuals/hud/Reference_HUD_Mark.svg"
+  ],
+  "fire": [
+    "assets/audio/sfx/fire/Action_Cue.wav"
+  ],
+  "reload": [
+    "assets/audio/sfx/reload/Mechanism_Cue.wav"
+  ],
+  "footsteps": [
+    "assets/audio/sfx/footsteps/Step_A.wav",
+    "assets/audio/sfx/footsteps/Step_B.wav"
+  ],
+  "ui": [
+    "assets/ui/audio/Confirm.wav"
+  ],
+  "music": [
+    "assets/audio/music/Arena_Loop.mp3"
+  ]
 }

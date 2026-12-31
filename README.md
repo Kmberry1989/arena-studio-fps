@@ -2,6 +2,12 @@
 
 A browser arena built from the supplied Mixamo Studio HTML. Drop files into the folders below, commit them to `main`, and GitHub Actions will publish the updated game to GitHub Pages. The in-game **Assets & Mixamo** drawer also accepts temporary local model and texture imports.
 
+## Starter assets and scale references
+
+The asset folders contain a skinned Mixamo style mannequin, matching animation clips, an animated viewmodel size block, grid and panel textures, UI graphics, sound effects and music. Replace the placeholders with your own files as you go.
+
+See the [scale and direction guide](reference/README.md) for the Blender source, FBX rig, meter references, origin placement and facing directions. Characters face glTF +Z; the first person camera looks along −Z.
+
 ## Asset folders
 
 | Folder | Accepted files | How it is used |

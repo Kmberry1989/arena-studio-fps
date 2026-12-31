@@ -1217,6 +1217,7 @@
             muzzleFlashMesh.material.opacity = 0.92;
             muzzleFlashMesh.rotation.z = Math.random() * Math.PI;
             updateHUD();
+            playViewClip('Fire');
             playGunshotSound();
             spawnShellCasing();
 
@@ -1262,10 +1263,11 @@
         function reloadWeapon() {
             if (state.isReloading || state.ammo === state.maxAmmo) return;
             state.isReloading = true;
+            playViewClip('Reload');
             state.reloadTimer = 0.95;
             playReloadClick(360);
             document.getElementById('reload-badge').classList.remove('hidden');
-            setTimeout(() => { playReloadClick(620); }, 620);
+            setTimeout(() => { if (!pack.has('reload')) playReloadClick(620); }, 620);
             setTimeout(() => {
                 state.ammo = state.maxAmmo;
                 state.isReloading = false;
@@ -1520,6 +1522,16 @@
         }
 
         const pack = createAssetPack();
+        let viewMixer = null;
+        let viewActions = {};
+        function playViewClip(name) {
+            const action = viewActions[name.toLowerCase()];
+            if (!viewMixer || !action) return;
+            viewMixer.stopAllAction();
+            action.reset();
+            action.setLoop(name === 'Idle' ? THREE.LoopRepeat : THREE.LoopOnce, name === 'Idle' ? Infinity : 1);
+            action.play();
+        }
 
         async function readGLB(file) {
             const url = URL.createObjectURL(file);
@@ -1573,10 +1585,22 @@
         async function handleWeaponGLB(file) {
             try {
                 const gltf = await readGLB(file);
+                if (viewMixer) viewMixer.stopAllAction();
+                viewMixer = null;
+                viewActions = {};
                 weaponHolder.remove(currentWeaponMesh);
                 currentWeaponMesh = gltf.scene;
                 currentWeaponMesh.traverse(n => { if (n.isMesh) n.castShadow = false; });
                 weaponHolder.add(currentWeaponMesh);
+                if (gltf.animations?.length) {
+                    viewMixer = new THREE.AnimationMixer(currentWeaponMesh);
+                    for (const clip of gltf.animations) {
+                        const key = ['idle', 'fire', 'reload'].find(k => clip.name.toLowerCase().includes(k));
+                        if (key) viewActions[key] = viewMixer.clipAction(clip);
+                    }
+                    viewMixer.addEventListener('finished', () => playViewClip('Idle'));
+                    playViewClip('Idle');
+                }
                 applyWeaponTransform();
                 document.getElementById('weapon-file-status').textContent = `Active: ${file.name}`;
                 showToast(`Loaded weapon: ${file.name}`);
@@ -1910,6 +1934,7 @@
             const dt = Math.min(clock.getDelta(), 0.05);
 
             if (state.isPlaying && !state.drawerOpen) {
+                viewMixer?.update(dt);
                 updatePlayer(dt);
                 let aliveCount = 0;
                 for (let i = enemies.length - 1; i >= 0; i--) {

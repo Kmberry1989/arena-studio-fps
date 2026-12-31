@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 90">
+  <path d="M20 45 42 8h42l22 37-22 37H42z" fill="#192a36" stroke="#65b5cf" stroke-width="3"/>
+  <path d="m39 58 24-38 24 38H75L63 38 51 58z" fill="#f2bc60"/>
+  <g fill="#dceaf1" font-family="monospace" font-weight="bold">
+    <text x="116" y="43" font-size="20">ARENA</text>
+    <text x="116" y="62" font-size="13" letter-spacing="2">STUDIO</text>
+  </g>
+</svg>

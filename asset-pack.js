@@ -86,5 +86,6 @@ export function createAssetPack() {
         }
     }
 
-    return { load, sound, setActive(value) { active = value; syncMusic(); } };
+    return { load, sound, has(slot) { return !!sounds[slot]?.length; },
+        setActive(value) { active = value; syncMusic(); } };
 }
