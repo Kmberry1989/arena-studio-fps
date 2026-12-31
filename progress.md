@@ -12,3 +12,11 @@ Original prompt: implement
 - Reviewed the model library and first person views. Adjusted view lighting and
   texture color handling after reviewing the screenshots.
 - The models are static visuals. Gameplay statistics remain shared.
+
+## Showroom
+
+- The game opens in an enemy-free showroom with model selection, orbit,
+  zoom, reset and automatic rotation.
+- Combat starts only from the showroom button. Returning clears enemies.
+- Chromium verified the showroom controls, model switching, combat entry and
+  return to the showroom.

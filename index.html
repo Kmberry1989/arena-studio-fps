@@ -189,6 +189,33 @@
         .pack-crosshair { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 48px; height: 48px; object-fit: contain; }
         .pack-music-toggle { border: 1px solid #625332; background: #24242a; color: #fbe39d; border-radius: 24px; padding: 8px 12px; pointer-events: auto; font-size: 12px; }
         .pack-music-toggle[hidden] { display: none; }
+        #showroom-ui { display: none; }
+        .showroom-mode #showroom-ui { display: block; position: fixed; inset: 0; z-index: 25; pointer-events: none; }
+        .showroom-mode header, .showroom-mode #crosshair, .showroom-mode #touch-controls,
+        .showroom-mode #damage-vignette, .showroom-mode #start-overlay,
+        .drawer-open #showroom-ui { display: none !important; }
+        .showroom-bar, .showroom-tools {
+            position: absolute; display: flex; align-items: center; gap: 10px;
+            padding: 14px; border: 1px solid #385164; border-radius: 16px;
+            background: rgba(17, 29, 40, 0.92); color: #e1edf5; pointer-events: auto;
+        }
+        .showroom-bar { top: 16px; left: 16px; right: 16px; flex-wrap: wrap; }
+        .showroom-title { font-size: 17px; font-weight: 700; margin-right: auto; }
+        .showroom-tools { bottom: 16px; left: 16px; flex-wrap: wrap; }
+        .showroom-bar button, .showroom-tools button, .showroom-bar select, #btn-return-showroom {
+            background: #223646; color: #e1edf5; border: 1px solid #496174;
+            border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 13px;
+            pointer-events: auto; cursor: pointer;
+        }
+        .showroom-bar button:hover, .showroom-tools button:hover,
+        .showroom-tools button[aria-pressed="true"] { background: #365366; }
+        .showroom-bar #showroom-combat { color: #ffda86; border-color: #8d713c; }
+        .showroom-tools span { font-size: 12px; color: #aac1d1; }
+        @media (max-width: 600px) {
+            .showroom-bar { top: 8px; left: 8px; right: 8px; gap: 6px; padding: 9px; }
+            .showroom-title { width: 100%; }
+            .showroom-tools { bottom: 8px; left: 8px; right: 8px; padding: 8px; gap: 6px; }
+        }
     </style>
 
     <!-- ES Module Import Map for Three.js & Addons -->
@@ -201,9 +228,28 @@
     }
     </script>
 </head>
-<body>
+<body class="showroom-mode">
     <!-- Main 3D Viewport -->
     <canvas id="game-canvas"></canvas>
+
+    <section id="showroom-ui" aria-label="Model showroom">
+        <div class="showroom-bar">
+            <span class="showroom-title">Model showroom</span>
+            <button id="showroom-prev" aria-label="Previous model">‹</button>
+            <select id="showroom-model" aria-label="Select model" disabled></select>
+            <button id="showroom-next" aria-label="Next model">›</button>
+            <button id="showroom-assets">Assets</button>
+            <button id="showroom-combat">Enter combat</button>
+        </div>
+        <div class="showroom-tools">
+            <span id="showroom-name">Loading model</span>
+            <span>Drag to rotate · Scroll to zoom</span>
+            <button id="showroom-zoom-in" aria-label="Zoom in">+</button>
+            <button id="showroom-zoom-out" aria-label="Zoom out">−</button>
+            <button id="showroom-rotate" aria-pressed="false">Auto rotate</button>
+            <button id="showroom-reset">Reset view</button>
+        </div>
+    </section>
 
     <!-- Damage Screen Vignette -->
     <div id="damage-vignette" class="fixed inset-0 z-10"></div>
@@ -274,6 +320,7 @@
 
         <!-- Right: Quick Asset Studio & Pause Buttons -->
         <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="btn-return-showroom">Showroom</button>
             <button id="btn-toggle-drawer" class="matte-panel hover:border-amber-400/50 active:scale-95 transition rounded-full px-3.5 py-2 flex items-center gap-2 text-xs font-semibold text-zinc-100 shadow-lg">
                 <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
@@ -607,6 +654,7 @@
         // Import Three.js and Addons from unpkg
         import * as THREE from 'three';
         import { createAssetPack } from './asset-pack.js';
+        import { createShowroom } from './showroom.js';
         import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
@@ -680,6 +728,7 @@
         };
 
         const state = {
+            showroomMode: true,
             isPlaying: false,
             drawerOpen: false,
             wave: 1,
@@ -1163,6 +1212,10 @@
         function spawnWave() {
             enemies.forEach(e => scene.remove(e.root));
             enemies.length = 0;
+            if (state.showroomMode) {
+                updateHUD();
+                return;
+            }
             const count = 3 + state.wave;
             for (let i = 0; i < count; i++) {
                 const angle = (i / count) * Math.PI * 2;
@@ -1530,6 +1583,13 @@
         }
 
         const pack = createAssetPack();
+        const showroom = createShowroom(canvas, path => {
+            const select = document.getElementById('weapon-library');
+            if (select.disabled || !path) return;
+            select.value = path;
+            select.dispatchEvent(new Event('change'));
+        });
+        showroom.setModel(currentWeaponMesh, 'Procedural model');
         let activeViewLength = 0;
         let weaponLoadVersion = 0;
         let weaponPreset = { scale: 1, x: 0.20, y: -0.14, z: -0.48, ryDeg: 0 };
@@ -1643,6 +1703,7 @@
                 currentWeaponMesh = gltf.scene;
                 currentWeaponMesh.traverse(n => { if (n.isMesh) n.castShadow = false; });
                 weaponHolder.add(currentWeaponMesh);
+                showroom.setModel(currentWeaponMesh, file.name);
                 if (gltf.animations?.length) {
                     viewMixer = new THREE.AnimationMixer(currentWeaponMesh);
                     for (const clip of gltf.animations) {
@@ -1692,6 +1753,10 @@
 
         function setDrawerOpen(open) {
             state.drawerOpen = open;
+            document.body.classList.toggle('drawer-open', open);
+            showroom.setEnabled(state.showroomMode && !open);
+            document.getElementById('btn-resume-drawer').textContent =
+                state.showroomMode ? 'Back to showroom' : 'Apply & resume match';
             pack.setActive(state.isPlaying && !open);
             if (open) {
                 assetDrawer.classList.remove('translate-x-full');
@@ -1701,19 +1766,45 @@
             }
         }
 
-        document.getElementById('btn-play').addEventListener('click', () => {
-            ensureAudio();
+        function enterCombat() {
+            state.showroomMode = false;
             state.isPlaying = true;
-            pack.setActive(true);
+            state.wave = 1; state.score = 0; state.hp = state.maxHp; state.ammo = state.maxAmmo;
+            state.keys = {};
+            state.playerPos.set(0, 1.7, 10);
+            state.playerVel.set(0, 0, 0);
+            state.yaw = 0; state.pitch = 0;
+            document.body.classList.remove('showroom-mode');
+            showroom.setEnabled(false);
             startOverlay.classList.add('hidden');
             setDrawerOpen(false);
+            spawnWave();
+            ensureAudio();
             if (canvas.requestPointerLock) canvas.requestPointerLock()?.catch?.(() => {});
+        }
+
+        function enterShowroom() {
+            state.showroomMode = true;
+            state.isPlaying = false;
+            state.keys = {};
+            document.body.classList.add('showroom-mode');
+            setDrawerOpen(false);
+            if (document.pointerLockElement === canvas) document.exitPointerLock();
+            spawnWave();
+        }
+
+        document.getElementById('showroom-combat').addEventListener('click', enterCombat);
+        document.getElementById('btn-return-showroom').addEventListener('click', enterShowroom);
+        document.getElementById('showroom-assets').addEventListener('click', () => setDrawerOpen(true));
+        document.getElementById('btn-play').addEventListener('click', () => {
+            enterCombat();
         });
 
         document.getElementById('btn-open-assets-start').addEventListener('click', () => setDrawerOpen(true));
         document.getElementById('btn-toggle-drawer').addEventListener('click', () => setDrawerOpen(!state.drawerOpen));
         document.getElementById('btn-close-drawer').addEventListener('click', () => setDrawerOpen(false));
         document.getElementById('btn-resume-drawer').addEventListener('click', () => {
+            if (state.showroomMode) { setDrawerOpen(false); return; }
             state.isPlaying = true;
             pack.setActive(true);
             startOverlay.classList.add('hidden');
@@ -1983,9 +2074,11 @@
         const clock = new THREE.Clock();
         spawnWave();
         pack.load({ enemy: handleEnemyGLB, animation: handleEnemyAnimGLBs,
-            weapon: handleWeaponGLB, fitWeapon, texture: handleTextureFile });
+            weapon: handleWeaponGLB, fitWeapon, texture: handleTextureFile,
+            library: showroom.setLibrary, selected: showroom.select, loading: showroom.setLoading });
 
         function stepSimulation(dt) {
+            if (state.showroomMode) return;
 
             if (state.isPlaying && !state.drawerOpen) {
                 viewMixer?.update(dt);
@@ -2070,18 +2163,21 @@
 
         function animate() {
             requestAnimationFrame(animate);
-            stepSimulation(Math.min(clock.getDelta(), 0.05));
-            renderer.render(scene, camera);
+            const dt = Math.min(clock.getDelta(), 0.05);
+            stepSimulation(dt);
+            if (state.showroomMode) showroom.render(renderer, dt);
+            else renderer.render(scene, camera);
         }
 
         window.advanceTime = ms => {
             const duration = Math.max(0, Math.min(ms, 10000));
             const steps = Math.max(1, Math.ceil(duration / (1000 / 60)));
             for (let i = 0; i < steps; i++) stepSimulation(duration / steps / 1000);
-            renderer.render(scene, camera);
+            if (state.showroomMode) showroom.render(renderer);
+            else renderer.render(scene, camera);
         };
         window.render_game_to_text = () => JSON.stringify({
-            mode: state.drawerOpen ? 'assets' : state.isPlaying ? 'playing' : 'start',
+            mode: state.drawerOpen ? 'assets' : state.showroomMode ? 'showroom' : 'playing',
             coordinates: 'Three.js meters, +Y up, camera forward -Z',
             player: state.playerPos.toArray().map(n => +n.toFixed(2)),
             wave: state.wave, score: state.score, hp: state.hp, ammo: state.ammo,

@@ -94,20 +94,28 @@ export function createAssetPack() {
                     const label = length ? `${name.replace('.glb', '')} · ${length.toFixed(2)} m` : name;
                     select.add(new Option(label, path));
                 }
+                hooks.library?.(Array.from(select.options));
                 if (!paths.length) return;
                 let saved = '';
                 try { saved = localStorage.getItem('arenaWeaponModel') || ''; } catch {}
                 const initial = paths.includes(saved) ? saved : paths[0];
+                let current = '';
                 async function choose(path) {
                     select.disabled = true;
+                    hooks.loading?.(true);
                     try {
                         if (await hooks.weapon(await file(path))) {
                             hooks.fitWeapon(lengths.get(nameOf(path)) || 0);
                             select.value = path;
+                            current = path;
                             try { localStorage.setItem('arenaWeaponModel', path); } catch {}
                         }
                     } catch (error) { console.warn('Could not load selected model', error); }
-                    finally { select.disabled = false; }
+                    finally {
+                        select.disabled = false;
+                        hooks.selected?.(current);
+                        hooks.loading?.(false);
+                    }
                 }
                 select.addEventListener('change', () => choose(select.value));
                 await choose(initial);

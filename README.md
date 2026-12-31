@@ -2,6 +2,10 @@
 
 A browser arena built from the supplied Mixamo Studio HTML. Drop files into the folders below, commit them to `main`, and GitHub Actions will publish the updated game to GitHub Pages. The in-game **Assets & Mixamo** drawer also accepts temporary local model and texture imports.
 
+## Model showroom
+
+The game opens in the showroom with no enemies. Choose a model from the top bar, drag the canvas to rotate it, and scroll to zoom. Use **Auto rotate** or **Reset view** as needed. **Enter combat** starts a match. The **Showroom** button in the match returns you to the preview and clears enemies.
+
 ## Starter assets and scale references
 
 The asset folders contain a skinned Mixamo style mannequin, matching animation clips, 21 game models, grid and panel textures, UI graphics, sound effects and music. Replace the placeholders with your own files as you go.
