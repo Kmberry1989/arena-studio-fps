@@ -35,7 +35,19 @@
     "assets/models/animations/Idle.glb",
     "assets/models/animations/Jump.glb",
     "assets/models/animations/Run.glb",
-    "assets/models/animations/Walk.glb"
+    "assets/models/animations/Walk.glb",
+    "assets/models/animations/death_variations/Death_Back_Drop.glb",
+    "assets/models/animations/death_variations/Death_Back_Kneel.glb",
+    "assets/models/animations/death_variations/Death_Back_Twist.glb",
+    "assets/models/animations/death_variations/Death_Front_Drop.glb",
+    "assets/models/animations/death_variations/Death_Front_Kneel.glb",
+    "assets/models/animations/death_variations/Death_Front_Twist.glb",
+    "assets/models/animations/death_variations/Death_Left_Fold.glb",
+    "assets/models/animations/death_variations/Death_Left_Roll.glb",
+    "assets/models/animations/death_variations/Death_Left_Sag.glb",
+    "assets/models/animations/death_variations/Death_Right_Fold.glb",
+    "assets/models/animations/death_variations/Death_Right_Roll.glb",
+    "assets/models/animations/death_variations/Death_Right_Sag.glb"
   ],
   "floor": [
     "assets/textures/floor/Grid_Floor.png"

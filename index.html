@@ -209,6 +209,7 @@
         }
         .showroom-tools [hidden] { display: none; }
         .showroom-tools select { max-width: min(260px, 75vw); }
+        .showroom-tools input[type="range"] { width: 110px; accent-color: #f2bf65; }
         .showroom-bar button:hover, .showroom-tools button:hover,
         .showroom-tools button[aria-pressed="true"] { background: #365366; }
         .showroom-bar #showroom-combat { color: #ffda86; border-color: #8d713c; }
@@ -248,6 +249,7 @@
             <span id="showroom-name">Loading model</span>
             <select id="showroom-clip" aria-label="Preview animation" hidden></select>
             <button id="showroom-pause" hidden>Pause</button>
+            <input id="showroom-time" type="range" min="0" max="1000" value="0" aria-label="Animation position" hidden>
             <span>Drag to rotate · Scroll to zoom</span>
             <button id="showroom-zoom-in" aria-label="Zoom in">+</button>
             <button id="showroom-zoom-out" aria-label="Zoom out">−</button>
@@ -468,6 +470,10 @@
                             <label class="text-[11px] text-zinc-400 block mb-1">Death Clip</label>
                             <select id="map-anim-death" class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-100 outline-none"></select>
                         </div>
+                        <label class="flex items-center gap-2 text-[11px] text-zinc-300">
+                            <input id="random-death-clips" type="checkbox" checked>
+                            Randomize named death clips
+                        </label>
                     </div>
                 </div>
             </div>
@@ -660,6 +666,7 @@
         import * as THREE from 'three';
         import { createAssetPack } from './asset-pack.js';
         import { createShowroom } from './showroom.js';
+        import { selectDeathClip } from './death-variations.mjs';
         import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
@@ -715,6 +722,7 @@
                 attack: '',
                 death: ''
             },
+            randomDeathClips: true,
             weapon: {
                 scale: 1.0,
                 x: 0.26,
@@ -1074,6 +1082,7 @@
             return group;
         }
 
+        let lastDeathClip = '';
         class Enemy {
             constructor(spawnPos) {
                 this.root = new THREE.Group();
@@ -1111,6 +1120,8 @@
                 this.speed = 3.4 + Math.min(state.wave * 0.25, 2.2);
                 this.attackCooldown = 0;
                 this.deadTimer = 0;
+                this.deathAction = null;
+                this.deathDuration = 2.2;
                 this.knockbackVel = new THREE.Vector3();
                 this.hitFlinch = 0;
 
@@ -1127,7 +1138,15 @@
                     ATTACK: config.animMap.attack,
                     DEAD: config.animMap.death
                 };
-                const clipName = clipMap[nextState];
+                let clipName = clipMap[nextState];
+                if (nextState === 'DEAD') {
+                    clipName = selectDeathClip(Object.keys(this.actions), clipName,
+                        config.randomDeathClips, lastDeathClip);
+                    if (clipName) lastDeathClip = clipName;
+                    this.model.rotation.x = 0;
+                    this.deathAction = this.actions[clipName] || null;
+                    this.deathDuration = Math.max(2.2, (this.deathAction?.getClip().duration || 0) + 0.8);
+                }
                 if (clipName && this.actions[clipName]) {
                     Object.values(this.actions).forEach(a => a.fadeOut(0.18));
                     const action = this.actions[clipName];
@@ -1136,7 +1155,7 @@
                         action.setLoop(THREE.LoopOnce);
                         action.clampWhenFinished = true;
                     }
-                }
+                } else if (nextState === 'DEAD') Object.values(this.actions).forEach(a => a.fadeOut(0.18));
             }
 
             takeDamage(amount, hitPoint, impulseDir = null) {
@@ -1180,10 +1199,10 @@
 
                 if (this.aiState === 'DEAD') {
                     this.deadTimer += dt;
-                    if (!config.animMap.death || !this.actions[config.animMap.death]) {
+                    if (!this.deathAction) {
                         this.model.rotation.x = Math.min(Math.PI / 2, this.deadTimer * 3.2);
                     }
-                    return this.deadTimer < 2.2;
+                    return this.deadTimer < this.deathDuration;
                 }
 
                 const toPlayer = new THREE.Vector3().subVectors(state.playerPos, this.root.position);
@@ -1693,7 +1712,11 @@
                 } catch (error) { console.warn(error); showToast('Failed to load animation'); }
             }
             showroom.setNpc(assets.enemyTemplate, assets.enemyClips);
-            // New mixers pick up the added clips.
+            for (const enemy of enemies) {
+                for (const clip of assets.enemyClips) {
+                    if (!enemy.actions[clip.name]) enemy.actions[clip.name] = enemy.mixer.clipAction(clip);
+                }
+            }
             if (!state.isPlaying) spawnWave();
         }
 
@@ -1974,6 +1997,9 @@
 
         bindDropzone('drop-enemy-glb', 'input-enemy-glb', handleEnemyGLB);
         bindDropzone('drop-enemy-anims', 'input-enemy-anims', handleEnemyAnimGLBs, true);
+        document.getElementById('random-death-clips').addEventListener('change', e => {
+            config.randomDeathClips = e.target.checked;
+        });
         bindDropzone('drop-weapon-glb', 'input-weapon-glb', async file => {
             if (await handleWeaponGLB(file)) document.getElementById('weapon-library').value = '';
         });
@@ -2065,6 +2091,7 @@
             if (!file) return;
             file.text().then(txt => {
                 Object.assign(config, JSON.parse(txt));
+                document.getElementById('random-death-clips').checked = config.randomDeathClips;
                 applyWeaponTransform();
                 showToast('Imported config JSON');
             });

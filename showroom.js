@@ -47,6 +47,7 @@ export function createShowroom(canvas, chooseModel) {
     const npcButton = document.getElementById('showroom-npc');
     const clipSelect = document.getElementById('showroom-clip');
     const pauseButton = document.getElementById('showroom-pause');
+    const timeline = document.getElementById('showroom-time');
     function reset() {
         yaw = 1.12; pitch = 0.27; zoom = 1; rotating = false;
         rotate.setAttribute('aria-pressed', 'false');
@@ -129,6 +130,7 @@ export function createShowroom(canvas, chooseModel) {
         mixer.stopAllAction();
         const clip = npcClips[index];
         action = clip ? mixer.clipAction(clip) : null;
+        timeline.value = '0';
         if (action) {
             action.play();
             action.paused = !previewPlaying;
@@ -161,7 +163,7 @@ export function createShowroom(canvas, chooseModel) {
         if (!npcModel || !defaultModel) return;
         npcPreview = value;
         npcButton.setAttribute('aria-pressed', String(npcPreview));
-        clipSelect.hidden = pauseButton.hidden = !npcPreview;
+        clipSelect.hidden = pauseButton.hidden = timeline.hidden = !npcPreview;
         previewPlaying = true;
         pauseButton.textContent = 'Pause';
         if (npcPreview) {
@@ -176,13 +178,24 @@ export function createShowroom(canvas, chooseModel) {
         if (action) action.paused = !previewPlaying;
         pauseButton.textContent = previewPlaying ? 'Pause' : 'Play';
     });
+    timeline.addEventListener('input', () => {
+        if (!action) return;
+        previewPlaying = false;
+        action.paused = true;
+        action.time = Number(timeline.value) / 1000 * action.getClip().duration;
+        mixer.update(0);
+        pauseButton.textContent = 'Play';
+    });
     function setLibrary(options) {
         select.replaceChildren(...options.filter(o => o.value).map(o => new Option(o.text, o.value)));
         select.disabled = !select.options.length;
     }
     function setEnabled(value) { enabled = value; dragging = null; }
     function render(renderer, dt = 0) {
-        if (enabled && mixer && previewPlaying) mixer.update(dt);
+        if (enabled && mixer && previewPlaying) {
+            mixer.update(dt);
+            if (action?.getClip().duration) timeline.value = String(Math.round(1000 * action.time / action.getClip().duration));
+        }
         const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
         camera.aspect = aspect;
         camera.updateProjectionMatrix();

@@ -8,6 +8,10 @@ The game opens in the showroom with no enemies. Choose a model from the top bar,
 
 Use **Preview NPC** to inspect the loaded character and its animation clips without starting a match. Choose a clip in the lower toolbar and use **Pause** or **Play** to inspect the pose. Press **Preview NPC** again to return to the model library. Clips added through the asset drawer also appear in the preview.
 
+The animation position slider scrubs a clip and pauses playback. The mannequin includes 12 original fall variations in `assets/models/animations/death_variations/`, alongside the original death placeholder. The game randomly chooses a named death clip and avoids immediate repeats when alternatives exist. Turn off **Randomize named death clips** in **Assets → Enemy** to use the selected Death Clip alone. Dead characters remain until the clip finishes and briefly hold the final pose.
+
+For local Mixamo additions, append the retargeted GLBs through the Enemy drawer. Names containing `Death` or `Dying` join the random pool. Some clips start crouched or prone, so inspect them in the preview before using them with standing NPCs.
+
 ## Starter assets and scale references
 
 The asset folders contain a skinned Mixamo style mannequin, matching animation clips, 21 game models, grid and panel textures, UI graphics, sound effects and music. Replace the placeholders with your own files as you go.
@@ -114,3 +118,14 @@ Open [http://localhost:8000](http://localhost:8000). Run the index command again
 - `asset-pack.js`: loads indexed repository assets and manages optional audio and UI graphics.
 - `scripts/build_assets.py`: creates the asset index from the folders.
 - `.github/workflows/pages.yml`: builds and publishes the site on pushes to `main`.
+
+To regenerate the original fall variations into a new folder, run
+
+```sh
+blender -b --factory-startup -t 2 --python-exit-code 1 \
+  --python scripts/build_death_variations.py -- \
+  --output-dir /path/to/new/death_variations
+node --test scripts/test_death_variations.mjs
+```
+
+The generator refuses to overwrite existing files. Copy the generated GLBs into the animation folder and rebuild the asset index to use them locally.
