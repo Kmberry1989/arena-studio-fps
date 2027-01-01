@@ -40,8 +40,13 @@ export function createShowroom(canvas, chooseModel) {
     scene.add(shadow);
 
     let enabled = true, dragging = null, yaw = 1.12, pitch = 0.27, zoom = 1, rotating = false;
+    let defaultModel = null, npcModel = null, npcClips = [], npcPreview = false;
+    let mixer = null, action = null, previewPlaying = true;
     const select = document.getElementById('showroom-model');
     const rotate = document.getElementById('showroom-rotate');
+    const npcButton = document.getElementById('showroom-npc');
+    const clipSelect = document.getElementById('showroom-clip');
+    const pauseButton = document.getElementById('showroom-pause');
     function reset() {
         yaw = 1.12; pitch = 0.27; zoom = 1; rotating = false;
         rotate.setAttribute('aria-pressed', 'false');
@@ -49,9 +54,13 @@ export function createShowroom(canvas, chooseModel) {
     function change(index) {
         if (index < 0 || index >= select.options.length) return;
         select.selectedIndex = index;
+        chooseLibraryModel();
+    }
+    function chooseLibraryModel() {
+        if (npcPreview) setNpcPreview(false);
         chooseModel(select.value);
     }
-    select.addEventListener('change', () => chooseModel(select.value));
+    select.addEventListener('change', chooseLibraryModel);
     document.getElementById('showroom-prev').addEventListener('click', () =>
         change((select.selectedIndex - 1 + select.options.length) % select.options.length));
     document.getElementById('showroom-next').addEventListener('click', () =>
@@ -87,7 +96,10 @@ export function createShowroom(canvas, chooseModel) {
         zoom = THREE.MathUtils.clamp(zoom * Math.exp(e.deltaY * 0.001), 0.55, 3);
     }, { passive: false });
 
-    function setModel(root, name) {
+    function displayModel(root, name) {
+        if (mixer) mixer.stopAllAction();
+        mixer = null;
+        action = null;
         stage.clear();
         const model = cloneSkinned(root);
         model.updateMatrixWorld(true);
@@ -100,6 +112,7 @@ export function createShowroom(canvas, chooseModel) {
         normalized.scale.setScalar(1 / scale);
         normalized.add(model);
         stage.add(normalized);
+        if (npcPreview) mixer = new THREE.AnimationMixer(model);
         floor.position.y = -size.y / scale / 2 - 0.04;
         grid.position.y = floor.position.y + 0.001;
         shadow.position.y = floor.position.y + 0.003;
@@ -107,23 +120,80 @@ export function createShowroom(canvas, chooseModel) {
         document.getElementById('showroom-name').textContent = name;
         reset();
     }
+    function setModel(root, name) {
+        defaultModel = { root, name };
+        if (!npcPreview) displayModel(root, name);
+    }
+    function playClip(index) {
+        if (!mixer) return;
+        mixer.stopAllAction();
+        const clip = npcClips[index];
+        action = clip ? mixer.clipAction(clip) : null;
+        if (action) {
+            action.play();
+            action.paused = !previewPlaying;
+        }
+    }
+    function refreshClips() {
+        const selected = clipSelect.value;
+        clipSelect.replaceChildren(...npcClips.map((clip, index) => new Option(clip.name, String(index))));
+        let idle = npcClips.findIndex(clip => /^idle(?:_|$)/i.test(clip.name));
+        if (idle < 0) idle = npcClips.findIndex(clip => /idle/i.test(clip.name));
+        if (!npcPreview && idle >= 0) clipSelect.value = String(idle);
+        else if (Array.from(clipSelect.options).some(option => option.value === selected)) clipSelect.value = selected;
+        else {
+            if (idle >= 0) clipSelect.value = String(idle);
+        }
+        clipSelect.disabled = pauseButton.disabled = !npcClips.length;
+    }
+    function setNpc(root, clips) {
+        const changed = root !== npcModel;
+        npcModel = root;
+        npcClips = [...clips];
+        npcButton.disabled = !root;
+        refreshClips();
+        if (npcPreview && root && changed) {
+            displayModel(root, 'NPC animation preview');
+            playClip(Number(clipSelect.value));
+        } else if (npcPreview && !action && npcClips.length) playClip(Number(clipSelect.value));
+    }
+    function setNpcPreview(value) {
+        if (!npcModel || !defaultModel) return;
+        npcPreview = value;
+        npcButton.setAttribute('aria-pressed', String(npcPreview));
+        clipSelect.hidden = pauseButton.hidden = !npcPreview;
+        previewPlaying = true;
+        pauseButton.textContent = 'Pause';
+        if (npcPreview) {
+            displayModel(npcModel, 'NPC animation preview');
+            playClip(Number(clipSelect.value));
+        } else displayModel(defaultModel.root, defaultModel.name);
+    }
+    npcButton.addEventListener('click', () => setNpcPreview(!npcPreview));
+    clipSelect.addEventListener('change', () => playClip(Number(clipSelect.value)));
+    pauseButton.addEventListener('click', () => {
+        previewPlaying = !previewPlaying;
+        if (action) action.paused = !previewPlaying;
+        pauseButton.textContent = previewPlaying ? 'Pause' : 'Play';
+    });
     function setLibrary(options) {
         select.replaceChildren(...options.filter(o => o.value).map(o => new Option(o.text, o.value)));
         select.disabled = !select.options.length;
     }
     function setEnabled(value) { enabled = value; dragging = null; }
     function render(renderer, dt = 0) {
+        if (enabled && mixer && previewPlaying) mixer.update(dt);
         const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
         camera.aspect = aspect;
         camera.updateProjectionMatrix();
         if (rotating && enabled) yaw += dt * 0.38;
-        const distance = Math.max(1.05, 1 / (2 * Math.tan(35 * Math.PI / 360) * Math.min(aspect, 1.8) * 0.7)) * zoom;
+        const distance = Math.max(1.05, 1 / (2 * Math.tan(35 * Math.PI / 360) * Math.min(aspect, 1) * 0.7)) * zoom;
         camera.position.set(distance * Math.sin(yaw) * Math.cos(pitch),
             distance * Math.sin(pitch), distance * Math.cos(yaw) * Math.cos(pitch));
         camera.lookAt(0, 0, 0);
         renderer.render(scene, camera);
     }
-    return { setModel, setLibrary, setEnabled, render,
+    return { setModel, setNpc, setLibrary, setEnabled, render,
         setLoading(value) { select.disabled = value || !select.options.length; },
         select(path) { select.value = path; } };
 }

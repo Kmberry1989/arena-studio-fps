@@ -202,11 +202,13 @@
         .showroom-bar { top: 16px; left: 16px; right: 16px; flex-wrap: wrap; }
         .showroom-title { font-size: 17px; font-weight: 700; margin-right: auto; }
         .showroom-tools { bottom: 16px; left: 16px; flex-wrap: wrap; }
-        .showroom-bar button, .showroom-tools button, .showroom-bar select, #btn-return-showroom {
+        .showroom-bar button, .showroom-tools button, .showroom-bar select, .showroom-tools select, #btn-return-showroom {
             background: #223646; color: #e1edf5; border: 1px solid #496174;
             border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 13px;
             pointer-events: auto; cursor: pointer;
         }
+        .showroom-tools [hidden] { display: none; }
+        .showroom-tools select { max-width: min(260px, 75vw); }
         .showroom-bar button:hover, .showroom-tools button:hover,
         .showroom-tools button[aria-pressed="true"] { background: #365366; }
         .showroom-bar #showroom-combat { color: #ffda86; border-color: #8d713c; }
@@ -238,11 +240,14 @@
             <button id="showroom-prev" aria-label="Previous model">‹</button>
             <select id="showroom-model" aria-label="Select model" disabled></select>
             <button id="showroom-next" aria-label="Next model">›</button>
+            <button id="showroom-npc" aria-pressed="false" disabled>Preview NPC</button>
             <button id="showroom-assets">Assets</button>
             <button id="showroom-combat">Enter combat</button>
         </div>
         <div class="showroom-tools">
             <span id="showroom-name">Loading model</span>
+            <select id="showroom-clip" aria-label="Preview animation" hidden></select>
+            <button id="showroom-pause" hidden>Pause</button>
             <span>Drag to rotate · Scroll to zoom</span>
             <button id="showroom-zoom-in" aria-label="Zoom in">+</button>
             <button id="showroom-zoom-out" aria-label="Zoom out">−</button>
@@ -1667,6 +1672,7 @@
                 assets.enemyClips = [...(gltf.animations || [])];
                 config.animMap = { idle: '', chase: '', attack: '', death: '' };
                 autoMapClips();
+                showroom.setNpc(assets.enemyTemplate, assets.enemyClips);
                 document.getElementById('enemy-file-status').textContent = `Active: ${file.name}`;
                 showToast(`Loaded enemy: ${file.name}`);
                 spawnWave();
@@ -1686,6 +1692,7 @@
                     showToast(`Added animations from ${file.name}`);
                 } catch (error) { console.warn(error); showToast('Failed to load animation'); }
             }
+            showroom.setNpc(assets.enemyTemplate, assets.enemyClips);
             // New mixers pick up the added clips.
             if (!state.isPlaying) spawnWave();
         }

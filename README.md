@@ -6,6 +6,8 @@ A browser arena built from the supplied Mixamo Studio HTML. Drop files into the 
 
 The game opens in the showroom with no enemies. Choose a model from the top bar, drag the canvas to rotate it, and scroll to zoom. Use **Auto rotate** or **Reset view** as needed. **Enter combat** starts a match. The **Showroom** button in the match returns you to the preview and clears enemies.
 
+Use **Preview NPC** to inspect the loaded character and its animation clips without starting a match. Choose a clip in the lower toolbar and use **Pause** or **Play** to inspect the pose. Press **Preview NPC** again to return to the model library. Clips added through the asset drawer also appear in the preview.
+
 ## Starter assets and scale references
 
 The asset folders contain a skinned Mixamo style mannequin, matching animation clips, 21 game models, grid and panel textures, UI graphics, sound effects and music. Replace the placeholders with your own files as you go.
@@ -48,6 +50,23 @@ The game sets an initial camera offset using the model's length. Adjust the alig
 - For Mixamo, download a character with skin and export or convert it to GLB. Export extra clips using the same skeleton and bone names. The runtime does not retarget different rigs.
 - Use descriptive clip names such as `Idle`, `Run`, `Attack` and `Death`. Matching names are assigned automatically; choose clips in the drawer if needed. Export clips in place when you want the game to control movement.
 - For the first person visual, use a sensible origin and scale. Open the drawer to adjust scale, X/Y/Z and rotation. Embed materials and textures in the GLB.
+
+### Retarget a local Mixamo FBX
+
+The repository includes a Blender script for retargeting an animation to the reference mannequin. Keep downloaded source files and generated clips in a local folder until you have checked their distribution terms.
+
+Run from the repository root with Blender installed.
+
+```sh
+blender -b --factory-startup -t 2 --python-exit-code 1 \
+  --python scripts/retarget_mixamo.py -- \
+  --source /path/to/Idle.fbx --output /path/to/Idle.glb --name Idle --in-place
+python3 scripts/check_animation_glb.py /path/to/Idle.glb
+```
+
+The script uses the reference rig in `reference/mixamo/` and refuses to overwrite an existing output. The optional `--in-place` flag removes horizontal hip translation. The vertical motion is retained. The rotation transfer assumes the source and reference face the same direction in their rest poses.
+
+Open **Assets → Enemy → Append Mixamo Animation GLBs** to load local clips for the current session. Return to the showroom and select **Preview NPC** to inspect them. For a persistent local installation, put the GLBs in `assets/models/animations/` and run `python3 scripts/build_assets.py`. Remove or rename the original placeholders if you want automatic mapping to prefer your replacements. Verify the state mapping in the Enemy drawer.
 
 ### Images and UI
 
